@@ -1,0 +1,139 @@
+SQL-103-Final Project Twitter code ->
+
+
+-- لا يمكن انشاء قاعدة بيانات في الكومبيلي الاولاين ويعطي المستخدمين قاعدة واحدة منشأة 
+​
+CREATE DATABASE twitter_clone;
+USE twitter_clone;
+
+-- إنشاء جدول المستخدمين 
+
+CREATE TABLE Users (
+    user_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- إنشاء جدول الملفات الشخصية 
+
+CREATE TABLE Profiles (
+    profile_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    username TEXT UNIQUE NOT NULL,
+    bio TEXT,
+    location TEXT,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+);
+
+-- إنشاء جدول التغريدات 
+
+CREATE TABLE Tweets (
+    tweet_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    content TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(user_id) REFERENCES Users(user_id)
+);
+
+-- إنشاء جدول المتابعة 
+
+CREATE TABLE Follows (
+    follow_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    follower_id INTEGER NOT NULL,
+    followed_id INTEGER NOT NULL,
+    FOREIGN KEY(follower_id) REFERENCES Users(user_id),
+    FOREIGN KEY(followed_id) REFERENCES Users(user_id)
+);
+
+-- إنشاء جدول الإعجابات 
+
+CREATE TABLE Likes (
+    like_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    tweet_id INTEGER NOT NULL,
+    FOREIGN KEY(user_id) REFERENCES Users(user_id),
+    FOREIGN KEY(tweet_id) REFERENCES Tweets(tweet_id)
+);
+
+-- ادخال بيانات المستخدمين 
+
+INSERT INTO Users (email, password)
+VALUES
+('ahmed@gmail.com', 'md5_123456'),
+('sara@gmail.com', 'pranses_sara'),
+('mohammed@gmail.com', 'king_2004'),
+('ademe@gmail.com', 'aa_333'),
+('soha@gmail.com', 'soso_00'),
+('mona@gmail.com', 'n_1998');
+
+-- ادخال بيانات حسابات المستخدمين 
+
+INSERT INTO Profiles (user_id, username, bio, location)
+VALUES
+(1, 'ahmed', 'مبرمج ويب', 'الرياض'),
+(2, 'sara', 'مصممة UX', 'جدة'),
+(3, 'mohammed', 'كاتب تقني', 'الكويت'),
+(4, 'ademe', 'مبرمج العاب', 'البحرين'),
+(5, 'soha', 'معلمة', 'قطر'),
+(6, 'mona', 'مهندسة', 'الدمام');
+
+-- ادخال التعليقات المستخدمين 
+
+INSERT INTO Tweets (user_id, content)
+VALUES
+(1, 'هذه أول تغريدة لي!'),
+(1, 'تعلم SQL ممتع!'),
+(2, 'أعمل على تصميم جديد، ترقبوه!'),
+(4, 'جربوها ->'),
+(5, 'تعلم SQL ممتع!'),
+(4, 'هذه أول لعبة لي!'),
+(5, 'يوم التعليم العالمي '),
+(5, 'الفطور اهم وجبة في اليوم'),
+(3, 'اليوم كتبت مقال عن قواعد البيانات.');
+
+-- ادخال متابعين المستخدمين 
+
+INSERT INTO Follows (follower_id, followed_id)
+VALUES
+(4, 2),
+(1, 3),
+(2, 1),
+(6, 2),
+(5, 3),
+(2, 1),
+(3, 1);
+
+-- ادخال الاعجابات المستخدمين 
+
+INSERT INTO Likes (user_id, tweet_id)
+VALUES
+(2, 1),
+(3, 1),
+(1, 3),
+(6, 2),
+(5, 3),
+(2, 1),
+(4, 4);
+
+-- عرض البيانات 
+
+SELECT * FROM Users;
+SELECT * FROM Follows;
+SELECT * FROM Likes;
+SELECT * FROM Profiles;
+SELECT * FROM Tweets;
+
+-- عرض عدد التغريدات لكل مستخدم 
+
+SELECT Profiles.username, COUNT(Tweets.tweet_id) AS total_tweets
+FROM Profiles
+LEFT JOIN Tweets ON Profiles.user_id = Tweets.user_id
+GROUP BY Profiles.username;
+
+-- عرض عدد تغريدات مستخدم محدد 
+
+SELECT COUNT(*) AS total_tweets
+FROM Tweets
+JOIN Profiles ON Profiles.user_id = Tweets.user_id
+WHERE Profiles.username = 'soha';
